@@ -1,6 +1,6 @@
 """One-off copy of all data from the old Lovable/Supabase project into hc4.db.
 
-Usage:  python import_supabase.py ../climbtrack/.env
+Usage:  python import_supabase.py ../lezik/.env
 Reads SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY from that .env file. Replaces everything in hc4.db, boulder photos included.
 """
 import json
@@ -70,4 +70,4 @@ def main(env_path):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1] if len(sys.argv) > 1 else "../climbtrack/.env")
+    main(sys.argv[1] if len(sys.argv) > 1 else "../lezik/.env")

@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # One-time setup of a fresh Arch machine for lezik.cz. Run with sudo.
 # Creates the app user, installs Caddy, clones the repo and starts the app.
-# Afterwards: put the database at /home/climbtrack/data/hc4.db (or run `flask --app app init-db`).
+# Afterwards: put the database at /home/lezik/data/hc4.db (or run `flask --app app init-db`).
 set -euo pipefail
 [ "$EUID" -eq 0 ] || { echo "Run with sudo"; exit 1; }
-U=climbtrack
+U=lezik
 H=/home/$U
 REPO_URL=https://github.com/NejsemTonda/lezik
 HERE="$(cd "$(dirname "$0")" && pwd)"

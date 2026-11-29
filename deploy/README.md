@@ -1,18 +1,18 @@
 # Hosting (lezik.cz)
 
 ```
-Browser ──https──▶ router :443 ──▶ Caddy (root) ──http──▶ gunicorn (user climbtrack) ──▶ SQLite
+Browser ──https──▶ router :443 ──▶ Caddy (root) ──http──▶ gunicorn (user lezik) ──▶ SQLite
                    (port forward)  lezik.cz, TLS          127.0.0.1:3100, Flask app       ~/data/hc4.db
 ```
 
 - **DNS**: `lezik.cz` and `www.lezik.cz` have `A` records to the server's public IP. No `AAAA` records.
 - **Caddy** ([`Caddyfile`](Caddyfile) → `/etc/caddy/Caddyfile`) handles HTTPS (Let's Encrypt, auto-renewed),
   proxies `lezik.cz` to the app and redirects `www` to the bare domain. The app listens only on localhost.
-- **App** runs as the unprivileged user `climbtrack` (SSH key login, no password, no sudo) as a systemd
+- **App** runs as the unprivileged user `lezik` (SSH key login, no password, no sudo) as a systemd
   *user* service ([`systemd/lezik.service`](systemd/lezik.service)); linger keeps it running at boot without a login.
 - **Backups**: [`systemd/lezik-backup.timer`](systemd/lezik-backup.timer) runs `lezik backup` daily, keeping the last 30.
 
-Layout of `/home/climbtrack`:
+Layout of `/home/lezik`:
 
 ```
 app/              this repo (deploy-only checkout) + .venv
@@ -24,7 +24,7 @@ env               settings, see env.example
 
 ## Day to day
 
-`ssh climbtrack@kdesi.duckdns.org`, then:
+`ssh lezik@kdesi.duckdns.org`, then:
 
 | Command | |
 |---|---|
@@ -42,5 +42,5 @@ Release = push to GitHub, then `lezik deploy`. Changes to files in `deploy/` tak
 ## New server
 
 On a fresh Arch machine with this repo checked out: `sudo deploy/setup-server.sh`
-(installs Caddy, creates the `climbtrack` user with the invoking user's SSH keys, clones the repo, starts the app).
-Then copy the database to `/home/climbtrack/data/hc4.db` and `lezik restart`. Forward ports 80/443 and set DNS.
+(installs Caddy, creates the `lezik` user with the invoking user's SSH keys, clones the repo, starts the app).
+Then copy the database to `/home/lezik/data/hc4.db` and `lezik restart`. Forward ports 80/443 and set DNS.

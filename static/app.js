@@ -1,4 +1,4 @@
-// Generated from climbtrack/src/lib/gender.ts — Czech first-name gender lists.
+// Generated from lezik/src/lib/gender.ts — Czech first-name gender lists.
 const FEMALE_NAMES = [
   "ada", "adela", "adéla", "adélie", "agáta", "alena", "alžběta", "amálie", "amelie", "ana",
   "anděla", "andrea", "aneta", "anežka", "anička", "anka", "anna", "barbora", "barča",

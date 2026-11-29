@@ -1,12 +1,12 @@
 # HC4 — evidence lezení
 
-Flask + SQLite + plain HTML/CSS/JS rewrite of the Lovable app (`../climbtrack`).
+Flask + SQLite + plain HTML/CSS/JS rewrite of the Lovable app (`../lezik`).
 
 ```sh
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/flask --app app init-db                  # empty db with the 12 default groups; also migrates an older db
 # or copy the live data from Supabase (replaces hc4.db):
-.venv/bin/python import_supabase.py ../climbtrack/.env
+.venv/bin/python import_supabase.py ../lezik/.env
 .venv/bin/flask --app app run                      # http://127.0.0.1:5000
 .venv/bin/python test_app.py                       # self-check
 ```
