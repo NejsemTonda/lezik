@@ -6,7 +6,7 @@ set -euo pipefail
 [ "$EUID" -eq 0 ] || { echo "Run with sudo"; exit 1; }
 U=climbtrack
 H=/home/$U
-REPO_URL=https://github.com/NejsemTonda/climbtrack
+REPO_URL=https://github.com/NejsemTonda/lezik
 HERE="$(cd "$(dirname "$0")" && pwd)"
 as_user() { runuser -u $U -- env XDG_RUNTIME_DIR=/run/user/$(id -u $U) "$@"; }
 
