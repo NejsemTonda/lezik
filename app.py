@@ -534,7 +534,8 @@ def routes_page():
                            routes=q("SELECT * FROM routes WHERE kind=? ORDER BY chain_number, color, name", kind))
 
 
-def add_route(kind):
+def route_form(kind, route_id=""):
+    """Validated route fields from the form, or None after flashing the error."""
     color = request.form.get("color", "")
     name = request.form.get("name", "").strip()[:80] if kind == "traverz" else ""
     desc = request.form.get("description", "").strip()[:300] if kind != "cesta" else ""
@@ -555,17 +556,44 @@ def add_route(kind):
         flash("Vyberte fotku JPG, PNG nebo WebP", "error")
     elif len(data) > PHOTO_MAX_BYTES:
         flash("Fotka může mít nejvýše 10 MB", "error")
-    elif kind != "boulder" and q1("SELECT 1 FROM routes WHERE kind=? AND color=? AND chain_number=? AND name=?",
-                                  kind, color, n, name):
+    elif kind != "boulder" and q1("SELECT 1 FROM routes WHERE kind=? AND color=? AND chain_number=? AND name=? AND id!=?",
+                                  kind, color, n, name, route_id):
         flash("Toto už v seznamu je", "error")
     else:
-        rid, path = new_id(), f"{uuid.uuid4()}.{ext}" if data else None
+        return dict(color=color, n=n, name=name, desc=desc or None, pts=pts, data=data,
+                    path=f"{uuid.uuid4()}.{ext}" if data else None)
+
+
+def add_route(kind):
+    f = route_form(kind)
+    if not f:
+        return
+    rid = new_id()
+    with db() as conn:
+        conn.execute("""INSERT INTO routes (id, color, chain_number, created_at, kind, points, name, photo_path, description)
+                        VALUES (?,?,?,?,?,?,?,?,?)""",
+                     (rid, f["color"], f["n"], now_iso(), kind, f["pts"], f["name"], f["path"], f["desc"]))
+        if f["data"]:
+            conn.execute("INSERT INTO photos VALUES (?,?,?)", (f["path"], rid, f["data"]))
+    flash("Přidáno")
+
+
+@app.post("/cesty/<route_id>/upravit")
+def edit_route(route_id):
+    route = q1("SELECT * FROM routes WHERE id=?", route_id) or abort(404)
+    if route["kind"] == "cesta":  # rope climbs are matched by colour + chain, renumbering would detach them
+        abort(400)
+    f = route_form(route["kind"], route_id)
+    if f:
         with db() as conn:
-            conn.execute("""INSERT INTO routes (id, color, chain_number, created_at, kind, points, name, photo_path, description)
-                            VALUES (?,?,?,?,?,?,?,?,?)""", (rid, color, n, now_iso(), kind, pts, name, path, desc or None))
-            if data:
-                conn.execute("INSERT INTO photos VALUES (?,?,?)", (path, rid, data))
-        flash("Přidáno")
+            conn.execute("UPDATE routes SET color=?, points=?, name=?, description=? WHERE id=?",
+                         (f["color"], f["pts"], f["name"], f["desc"], route_id))
+            if f["data"]:  # new photo replaces the old one
+                conn.execute("DELETE FROM photos WHERE route_id=?", (route_id,))
+                conn.execute("INSERT INTO photos VALUES (?,?,?)", (f["path"], route_id, f["data"]))
+                conn.execute("UPDATE routes SET photo_path=? WHERE id=?", (f["path"], route_id))
+        flash("Uloženo")
+    return redirect(url_for("routes_page", druh=route["kind"]))
 
 
 @app.post("/cesty/<route_id>/smazat")

@@ -157,5 +157,11 @@ if (kids) {
   search.addEventListener("input", apply);
 }
 
+// Tap a clamped description to read it whole (on the Cesty page <details> opens it instead).
+document.addEventListener("click", (e) => {
+  const p = e.target.closest(".clamp2");
+  if (p && !p.closest("summary")) p.classList.toggle("open");
+});
+
 // Fade out flash messages.
 setTimeout(() => document.querySelectorAll(".toast").forEach((t) => t.remove()), 3500);

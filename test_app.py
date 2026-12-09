@@ -195,3 +195,15 @@ hc4.init_db(db, seed=False)  # idempotent
 assert db.execute("SELECT name, route_id FROM photos").fetchall() == [("f.png", "rf")]
 assert c.get("/foto/f.png").data == png and c.get("/foto/gone.png").status_code == 404
 print("ok v3")
+
+# editing a boulder: points, colour, description and photo; climbs keep their stored points
+b = db.execute("SELECT id FROM routes WHERE kind='boulder' AND photo_path IS NULL").fetchone()[0]
+c.post(f"/cesty/{b}/upravit", data={"color": "žlutá" if "žlutá" in hc4.ROUTE_COLORS else "", "points": "9",
+       "description": "x" * 400, "photo": (io.BytesIO(png), "b.png")}, content_type="multipart/form-data")
+row = db.execute("SELECT points, description, photo_path FROM routes WHERE id=?", (b,)).fetchone()
+assert row[0] == 9 and len(row[1]) == 300 and c.get(f"/foto/{row[2]}").data == png
+assert "Zadejte počet bodů" in c.post(f"/cesty/{b}/upravit", data={"points": ""}, follow_redirects=True).text
+assert "/upravit" in c.get("/cesty?druh=boulder").text
+rope = db.execute("SELECT id FROM routes WHERE kind='cesta'").fetchone()[0]
+assert c.post(f"/cesty/{rope}/upravit", data={}).status_code == 400
+print("ok edit")

@@ -8,26 +8,31 @@
 {{ kind_tabs(kind, 'routes_page') }}
 {% if kind == 'traverz' %}<p class="tiny muted mt2">Každý traverz = {{ TRAVERSE_POINTS }} bodů.</p>{% endif %}
 
-<form method="post" class="card mt3 p4 form" {% if kind == 'boulder' %}enctype="multipart/form-data"{% endif %}>
-  <input type="hidden" name="kind" value="{{ kind }}">
+{% macro route_fields(r=None) %}
   {% if kind == 'traverz' %}
-  <input name="name" maxlength="80" placeholder="Název traverzu (nepovinné)">
+  <input name="name" maxlength="80" placeholder="Název traverzu (nepovinné)" value="{{ r.name if r }}">
   <p class="caps muted">Popis (nepovinné)</p>
-  <textarea name="description" maxlength="300" rows="3" placeholder="Např. kde začít, kam traverz vede, na co si dát pozor"></textarea>
+  <textarea name="description" maxlength="300" rows="3" placeholder="Např. kde začít, kam traverz vede, na co si dát pozor">{{ r.description or '' if r }}</textarea>
   {% endif %}
   <p class="caps muted">{{ 'Barva' if kind == 'cesta' else 'Barva (nepovinné)' }}</p>
   <div class="colors">
-    {% if kind != 'cesta' %}<label title="bez barvy"><input type="radio" name="color" value="" checked><span class="no-color">–</span></label>{% endif %}
+    {% set cur = r.color if r else '' %}
+    {% if kind != 'cesta' %}<label title="bez barvy"><input type="radio" name="color" value="" {{ 'checked' if not cur }}><span class="no-color">–</span></label>{% endif %}
     {% for name, hex in ROUTE_COLORS.items() %}
-    <label title="{{ name }}"><input type="radio" name="color" value="{{ name }}" {{ 'required' if kind == 'cesta' }}><span style="background: {{ hex }}"></span></label>
+    <label title="{{ name }}"><input type="radio" name="color" value="{{ name }}" {{ 'required' if kind == 'cesta' }} {{ 'checked' if cur == name }}><span style="background: {{ hex }}"></span></label>
     {% endfor %}
   </div>
   {% if kind == 'boulder' %}
-  <p class="caps muted">Fotka (nepovinné)</p>
+  <p class="caps muted">{{ 'Nová fotka (nepovinné)' if r and r.photo_path else 'Fotka (nepovinné)' }}</p>
   <input type="file" name="photo" accept="image/jpeg,image/png,image/webp" aria-label="Fotka boulderu">
   <p class="caps muted">Popis (nepovinné)</p>
-  <textarea name="description" maxlength="300" rows="3" placeholder="Např. jak je postavený, kde začít, na co si dát pozor"></textarea>
+  <textarea name="description" maxlength="300" rows="3" placeholder="Např. jak je postavený, kde začít, na co si dát pozor">{{ r.description or '' if r }}</textarea>
   {% endif %}
+{% endmacro %}
+
+<form method="post" class="card mt3 p4 form" {% if kind == 'boulder' %}enctype="multipart/form-data"{% endif %}>
+  <input type="hidden" name="kind" value="{{ kind }}">
+  {{ route_fields() }}
   <div class="row gap2">
     {% if kind == 'cesta' %}
     <input required type="number" inputmode="numeric" name="chain_number" min="1" max="999" placeholder="Číslo řetězu">
@@ -45,13 +50,24 @@
   <div class="item">
     {% if r.photo_path %}{{ boulder_photo(r) }}{% endif %}
     {% if r.color %}<i class="swatch xl" style="background: {{ color_hex(r.color) }}"></i>{% else %}<i class="swatch xl blank"></i>{% endif %}
-    <div class="grow">
-      <p class="small strong">
-        {%- if kind == 'cesta' %}Řetěz {{ r.chain_number }} · {{ r.color }}
-        {%- else %}{{ route_label(r) }}{% if kind == 'boulder' %}<span class="muted"> · {{ r.points or 0 }} b</span>{% endif %}{% endif -%}
-      </p>
-      {% if r.description %}<p class="tiny muted clamp2">{{ r.description }}</p>{% endif %}
-    </div>
+    {% if kind == 'cesta' %}
+    <p class="grow small strong">Řetěz {{ r.chain_number }} · {{ r.color }}</p>
+    {% else %}
+    <details class="grow">
+      <summary>
+        <p class="small strong">{{ route_label(r) }}{% if kind == 'boulder' %}<span class="muted"> · {{ r.points or 0 }} b</span>{% endif %}</p>
+        {% if r.description %}<p class="tiny muted clamp2">{{ r.description }}</p>{% endif %}
+      </summary>
+      <form method="post" action="{{ url_for('edit_route', route_id=r.id) }}" class="form mt2" {% if kind == 'boulder' %}enctype="multipart/form-data"{% endif %}>
+        {% if r.photo_path %}<img class="photo-lg" src="{{ url_for('photo', name=r.photo_path) }}" alt="Boulder {{ r.color or '' }}">{% endif %}
+        {{ route_fields(r) }}
+        <div class="row gap2">
+          {% if kind == 'boulder' %}<input required type="number" inputmode="numeric" name="points" min="1" max="100" value="{{ r.points }}" class="reward" aria-label="Body">{% endif %}
+          <button class="btn cesty-btn push">Uložit</button>
+        </div>
+      </form>
+    </details>
+    {% endif %}
     <form method="post" action="{{ url_for('delete_route', route_id=r.id) }}" data-confirm="Odebrat ze seznamu? Zapsané přelezy zůstanou.">
       <button class="link danger">Odebrat</button>
     </form>
