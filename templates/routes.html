@@ -9,8 +9,10 @@
 {% if kind == 'traverz' %}<p class="tiny muted mt2">Každý traverz = {{ TRAVERSE_POINTS }} bodů.</p>{% endif %}
 
 {% macro route_fields(r=None) %}
+  {% if kind != 'cesta' %}
+  <input name="name" maxlength="80" placeholder="Název {{ 'traverzu' if kind == 'traverz' else 'boulderu' }} (nepovinné)" value="{{ r.name if r }}">
+  {% endif %}
   {% if kind == 'traverz' %}
-  <input name="name" maxlength="80" placeholder="Název traverzu (nepovinné)" value="{{ r.name if r }}">
   <p class="caps muted">Popis (nepovinné)</p>
   <textarea name="description" maxlength="300" rows="3" placeholder="Např. kde začít, kam traverz vede, na co si dát pozor">{{ r.description or '' if r }}</textarea>
   {% endif %}

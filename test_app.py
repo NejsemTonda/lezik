@@ -218,3 +218,9 @@ assert "/upravit" in c.get("/cesty?druh=boulder").text
 rope = db.execute("SELECT id FROM routes WHERE kind='cesta'").fetchone()[0]
 assert c.post(f"/cesty/{rope}/upravit", data={}).status_code == 400
 print("ok edit")
+
+# boulders can be named too
+c.post(f"/cesty/{b}/upravit", data={"name": "Převis", "points": "9"}, content_type="multipart/form-data")
+assert db.execute("SELECT name FROM routes WHERE id=?", (b,)).fetchone()[0] == "Převis"
+assert "Převis" in c.get("/cesty?druh=boulder").text
+print("ok boulder name")

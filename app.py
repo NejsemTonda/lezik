@@ -540,7 +540,7 @@ def routes_page():
 def route_form(kind, route_id=""):
     """Validated route fields from the form, or None after flashing the error."""
     color = request.form.get("color", "")
-    name = request.form.get("name", "").strip()[:80] if kind == "traverz" else ""
+    name = request.form.get("name", "").strip()[:80] if kind != "cesta" else ""
     desc = request.form.get("description", "").strip()[:300] if kind != "cesta" else ""
     n = form_int("chain_number", 1, 999) if kind == "cesta" else 0
     pts = form_int("points", 1, 100) if kind == "boulder" else None
