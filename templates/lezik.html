@@ -23,7 +23,7 @@
           {% endfor %}
         </div>
       </div>
-      <span class="chip lez">{{ t.reward }} {{ lezik_label(t.reward) }}</span>
+      <span class="chip lez">{{ t.reward ~ ' ' ~ lezik_label(t.reward) if t.reward else 'podle výkonu' }}</span>
     </div>
     {% endfor %}
   </div>
@@ -58,7 +58,7 @@
     <label class="tiny muted strong">Začátek (trvá 14 dní)
       <input type="date" name="starts_on" required value="{{ today }}"></label>
     {{ task_rows([], 3) }}
-    <p class="tiny muted">Číslo vpravo = počet lezíků za úkol. Pod úkolem vyberte kategorie (nic = pro všechny). Dosavadní výzva skončí, získané lezíky dětem zůstanou.</p>
+    <p class="tiny muted">Číslo vpravo = počet lezíků za úkol; 0 = podle výkonu (např. 2 shyby = 1 lezík). Pod úkolem vyberte kategorie (nic = pro všechny). Dosavadní výzva skončí, získané lezíky dětem zůstanou.</p>
     <button class="btn primary full">Vyhlásit výzvu</button>
   </form>
 </details>

@@ -52,9 +52,10 @@
     <input type="hidden" name="id-{{ i }}" value="{{ t.id if t }}">
     <div class="row gap2">
       <input required name="title-{{ i }}" maxlength="200" placeholder="Úkol {{ i + 1 }}" value="{{ t.title if t }}" {{ 'disabled' if not show }}>
-      <input required type="number" name="reward-{{ i }}" min="1" max="100" value="{{ t.reward if t else 1 }}" class="reward" aria-label="Lezíky za úkol {{ i + 1 }}" {{ 'disabled' if not show }}>
+      <input required type="number" name="reward-{{ i }}" min="0" max="100" value="{{ t.reward if t else 1 }}" class="reward" aria-label="Lezíky za úkol {{ i + 1 }}" {{ 'disabled' if not show }}>
       <button type="button" class="btn x" data-remove-row aria-label="Odebrat úkol {{ i + 1 }}">✕</button>
     </div>
+    <p class="tiny strong lez-text" data-variable-hint {{ 'hidden' if not t or t.reward }}>Podle výkonu – počet lezíků zadáte až při splnění</p>
     <div class="chips lvl-pick">
       {% for l in LEVELS %}
       <label><input type="checkbox" name="levels-{{ i }}" value="{{ l }}" {{ 'checked' if t and l in t.levels }} {{ 'disabled' if not show }}><span class="lvl-{{ level_class(l) }}">{{ l }}</span></label>

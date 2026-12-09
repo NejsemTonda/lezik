@@ -205,6 +205,7 @@ input:focus-visible + span { outline: 2px solid var(--hl); outline-offset: 2px; 
 .task.locked { border-style: dashed; border-color: var(--border); background: var(--soft); color: var(--muted); }
 .task.locked .grow { color: var(--muted); }
 .tick { display: grid; place-items: center; width: 24px; height: 24px; flex-shrink: 0; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--hl) 50%, #fff); font-size: 12px; font-weight: 700; }
+button.tick { background: #fff; color: var(--hl); cursor: pointer; padding: 0; }
 .task.done .tick { background: var(--hl); border-color: var(--hl); color: #fff; }
 .task.locked .tick { border-color: var(--border); }
 

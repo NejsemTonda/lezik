@@ -361,11 +361,12 @@ def child_detail(child_id):
                     key=lambda r: r["rank"])
 
     challenge, tasks = current_challenge()
-    done_ids = {d["task_id"] for d in done}
+    done_ids = {d["task_id"]: d["reward"] for d in done}
     done_in_challenge = sum(1 for t in tasks if t["id"] in done_ids)
     lvl = child["level"] or "začátečník"
     for t in tasks:
         t["done"] = t["id"] in done_ids
+        t["earned"] = done_ids.get(t["id"])
         t["wrong_level"] = not t["done"] and bool(t["levels"]) and lvl not in t["levels"]
         t["locked"] = not t["done"] and (t["wrong_level"] or done_in_challenge >= LEZIK_MAX_PER_CHALLENGE)
 
@@ -516,10 +517,12 @@ def toggle_lezik(child_id, task_id):
         flash(f"V této výzvě lze splnit jen {LEZIK_MAX_PER_CHALLENGE} úkoly", "error")
     elif task["levels"] and (child["level"] or "začátečník") not in task["levels"]:
         flash(f"Jen pro: {', '.join(task['levels'])}", "error")
+    elif (reward := task["reward"] or form_int("reward", 1, 100)) is None:  # reward 0 = coach types it now
+        flash("Zadejte počet lezíků 1 až 100", "error")
     else:
         run("INSERT INTO lezik_completions VALUES (?,?,?,?,?,?)",
-            new_id(), child_id, task_id, task["title"], task["reward"], now_iso())
-        flash(f"+{task['reward']} {lezik_label(task['reward'])}")
+            new_id(), child_id, task_id, task["title"], reward, now_iso())
+        flash(f"+{reward} {lezik_label(reward)}")
     return redirect(url)
 
 
@@ -618,7 +621,7 @@ def task_rows():
     for i in range(MAX_TASKS):
         title = request.form.get(f"title-{i}", "").strip()[:200]
         try:
-            reward = min(100, max(1, int(request.form.get(f"reward-{i}", "1"))))
+            reward = min(100, max(0, int(request.form.get(f"reward-{i}", "1"))))  # 0 = podle výkonu
         except ValueError:
             reward = 1
         levels = [l for l in request.form.getlist(f"levels-{i}") if l in LEVELS]

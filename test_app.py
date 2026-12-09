@@ -71,6 +71,17 @@ assert db.execute("SELECT task_id, reward FROM lezik_completions").fetchall() ==
 for p in ["/deti", "/cesty", "/lezik", f"/dite/{cid}"]:
     assert c.get(p).status_code == 200, p
 
+# reward 0 = podle výkonu: coach types the lezíky when marking it done
+c.post(f"/lezik/{chid}", data={"starts_on": "2026-11-01", "id-0": tasks["B"], "title-0": "B2", "reward-0": "1",
+                              "title-1": "Shyby", "reward-1": "0"})
+shyby = db.execute("SELECT id FROM lezik_tasks WHERE reward=0").fetchone()[0]
+assert "podle výkonu" in c.get("/lezik").text and 'placeholder="lezíky"' in c.get(f"/dite/{cid}").text
+assert "1 až 100" in c.post(f"/dite/{cid}/lezik/{shyby}", follow_redirects=True).text
+c.post(f"/dite/{cid}/lezik/{shyby}", data={"reward": "7"})
+assert db.execute("SELECT reward FROM lezik_completions WHERE task_id=?", (shyby,)).fetchone()[0] == 7
+assert "7 lezíků" in c.get(f"/dite/{cid}").text
+c.post(f"/dite/{cid}/lezik/{shyby}")  # toggle off
+
 # cross-site post is rejected
 assert c.post("/cesty", data={}, headers={"Origin": "https://evil.example"}).status_code == 403
 print("ok")

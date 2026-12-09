@@ -106,6 +106,10 @@ document.querySelectorAll(".task-rows").forEach((box) => {
     const next = rows.find((r) => r.hidden && !r.dataset.removed);
     if (next) setRow(next, true);
   });
+  rows.forEach((row) => {
+    const hint = row.querySelector("[data-variable-hint]");
+    row.querySelector(".reward").addEventListener("input", (e) => (hint.hidden = e.target.value !== "0"));
+  });
   rows.forEach((row) =>
     row.querySelector("[data-remove-row]").addEventListener("click", () => {
       if (rows.filter((r) => !r.hidden).length <= 1) return;

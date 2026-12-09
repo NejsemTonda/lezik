@@ -84,6 +84,14 @@
     <div class="stack mt2">
       {% for t in tasks %}
       <form method="post" action="{{ url_for('toggle_lezik', child_id=child.id, task_id=t.id) }}">
+        {% if not t.reward and not t.done and not t.locked %}
+        {# podle výkonu: number in the row, tick or Enter submits #}
+        <div class="task">
+          <button class="tick" aria-label="Splnit: {{ t.title }}"></button>
+          <span class="grow strong">{{ t.title }}</span>
+          <input required type="number" name="reward" min="1" max="100" placeholder="lezíky" class="reward" aria-label="Lezíky za {{ t.title }}">
+        </div>
+        {% else %}
         <button class="task {{ 'done' if t.done }} {{ 'locked' if t.locked }}" {{ 'disabled' if t.locked }}>
           <span class="tick">{{ '✓' if t.done else ('🔒' if t.locked else '') }}</span>
           <span class="grow">
@@ -91,8 +99,10 @@
             {% if t.wrong_level %}<span class="block tiny muted">Jen pro: {{ t.levels|join(', ') }}</span>
             {% elif t.locked %}<span class="block tiny muted">Limit {{ LEZIK_MAX }} úkolů splněn</span>{% endif %}
           </span>
-          <span class="tiny strong">{{ t.reward }} {{ lezik_label(t.reward) }}</span>
+          {% set r = t.earned or t.reward %}
+          <span class="tiny strong">{{ r ~ ' ' ~ lezik_label(r) if r else 'podle výkonu' }}</span>
         </button>
+        {% endif %}
       </form>
       {% endfor %}
     </div>
